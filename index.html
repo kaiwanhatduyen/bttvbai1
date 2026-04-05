@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luyện Dịch Tiếng Nhật - Chủ đề Thời trang</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #8e44ad;
+            --success: #27ae60;
+            --bg: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 850px;
+            width: 100%;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.1);
+        }
+
+        h1 { text-align: center; color: var(--primary); border-bottom: 2px solid var(--accent); padding-bottom: 10px; }
+        
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-mode { background: #eee; color: #666; }
+        .btn-mode.active { background: var(--accent); color: white; }
+
+        .exercise-item {
+            background: #fff;
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .exercise-item:hover { border-color: var(--accent); }
+
+        .label-vi { font-weight: bold; color: #333; display: block; margin-bottom: 8px; }
+        
+        .input-group { display: flex; gap: 10px; }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        input:focus { border-color: var(--accent); outline: none; }
+
+        .btn-check { background: var(--primary); color: white; }
+
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+            font-size: 0.95rem;
+        }
+
+        .correct { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .wrong { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+
+        .ans-text { font-weight: bold; color: var(--accent); display: block; margin-top: 5px; }
+
+        .summary-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--success);
+            color: white;
+            font-size: 1.1rem;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>👗 練習：語彙と例文</h1>
+
+    <div class="mode-selector">
+        <button class="btn btn-mode active" onclick="switchMode('vocab')">Dịch Từ Vựng</button>
+        <button class="btn btn-mode" onclick="switchMode('example')">Dịch Câu Ví Dụ</button>
+    </div>
+
+    <div id="quiz-area"></div>
+
+    <button class="btn summary-btn" onclick="checkAll()">KIỂM TRA TẤT CẢ</button>
+</div>
+
+<script>
+    const data = [
+        { v: "Người không quan tâm đến ăn mặc", j: "服装に構わない人", ev: "Anh ấy là người không quan tâm đến ăn mặc, lúc nào cũng mặc cùng một bộ đồ。", ej: "彼は服装に構わない人で、いつも同じ服を着ている。" },
+        { v: "Thay sang đồ thường", j: "私服に着替える", ev: "Sau khi tan làm, tôi thay ngay sang đồ thường。", ej: "仕事が終わったら、すぐ私服に着替えた。" },
+        { v: "Đeo tạp dề", j: "エプロンをかける", ev: "Trước khi nấu ăn, tôi đeo tạp dề。", ej: "料理する前にエプロンをかけた。" },
+        { v: "Dây giày bị tuột", j: "靴ひもが解ける", ev: "Khi đang đi thì dây giày bị tuột ra。", ej: "歩いているとき、靴ひもが解けてしまった。" },
+        { v: "Buộc nơ", j: "リボンを結ぶ", ev: "Tôi buộc nơ lên tóc。", ej: "髪にリボンを結んだ。" },
+        { v: "Chỉnh trang ngoại hình", j: "身なりを整える", ev: "Trước buổi phỏng vấn, tôi chỉnh trang lại ngoại hình。", ej: "面接の前に身なりを整えた。" },
+        { v: "Eo bị rộng", j: "ウエストが緩い", ev: "Cái quần này phần eo bị rộng。", ej: "このズボンはウエストが緩い。" },
+        { v: "Không vừa size", j: "サイズが合わない", ev: "Bộ đồ này không vừa nên tôi muốn đổi。", ej: "この服はサイズが合わないから交換したい。" },
+        { v: "Tạo điểm nhấn bằng thắt lưng", j: "ベルトでアクセントをつける", ev: "Tôi tạo điểm nhấn cho bộ đồ đơn giản bằng thắt lưng。", ej: "シンプルな服にベルトでアクセントをつけた。" },
+        { v: "Mang đi giặt khô", j: "ドライクリーニングに出す", ev: "Hãy mang chiếc áo khoác này đi giặt khô。", ej: "このコートはドライクリーニングに出してください。" },
+        { v: "Trào lưu bùng nổ", j: "ブームが起きる", ev: "Gần đây đang bùng nổ trào lưu thời trang Hàn Quốc。", ej: "最近、韓国ファッションのブームが起きている。" },
+        { v: "Người không chạy theo xu hướng", j: "流行に振り回されない人", ev: "Cô ấy là người không bị cuốn theo xu hướng。", ej: "彼女は流行に振り回されない人だ。" },
+        { v: "Họa tiết da báo đang hot", j: "ヒョウ柄に人気が集まっている", ev: "Hiện tại họa tiết da báo đang được ưa chuộng。", ej: "今、ヒョウ柄に人気が集まっている。" },
+        { v: "Thương hiệu phong cách sang chảnh", j: "セレブ系のブランド", ev: "Anh ấy thích các thương hiệu kiểu sang chảnh。", ej: "彼はセレブ系のブランドが好きだ。" }
+    ];
+
+    let currentMode = 'vocab';
+
+    function renderQuiz() {
+        const area = document.getElementById('quiz-area');
+        area.innerHTML = '';
+        data.forEach((item, i) => {
+            const question = currentMode === 'vocab' ? item.v : item.ev;
+            area.innerHTML += `
+                <div class="exercise-item">
+                    <span class="label-vi">${i + 1}. ${question}</span>
+                    <div class="input-group">
+                        <input type="text" id="input-${i}" placeholder="Nhập tiếng Nhật..." autocomplete="off">
+                        <button class="btn btn-check" onclick="checkOne(${i})">Check</button>
+                    </div>
+                    <div id="res-${i}" class="result"></div>
+                </div>
+            `;
+        });
+    }
+
+    function switchMode(mode) {
+        currentMode = mode;
+        document.querySelectorAll('.btn-mode').forEach(b => b.classList.toggle('active'));
+        renderQuiz();
+    }
+
+    function checkOne(i) {
+        const input = document.getElementById(`input-${i}`).value.trim();
+        const res = document.getElementById(`res-${i}`);
+        const answer = currentMode === 'vocab' ? data[i].j : data[i].ej;
+
+        res.style.display = 'block';
+        if (input === answer) {
+            res.innerHTML = "✅ Chính xác!";
+            res.className = "result correct";
+        } else {
+            res.innerHTML = `❌ Chưa chính xác. <span class="ans-text">Đáp án: ${answer}</span>`;
+            res.className = "result wrong";
+        }
+    }
+
+    function checkAll() {
+        data.forEach((_, i) => checkOne(i));
+    }
+
+    // Khởi tạo
+    renderQuiz();
+</script>
+
+</body>
+</html>
